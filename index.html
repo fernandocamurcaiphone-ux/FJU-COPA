@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚽ FJU Campeonato — Sistema de Torneios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde: #00C853;
+    --verde-escuro: #00952e;
+    --verde-neon: #39FF14;
+    --laranja: #FF6D00;
+    --amarelo: #FFD600;
+    --preto: #0a0a0a;
+    --cinza-escuro: #111;
+    --cinza: #1e1e1e;
+    --cinza-medio: #2a2a2a;
+    --cinza-claro: #3a3a3a;
+    --borda: #333;
+    --texto: #f0f0f0;
+    --texto-muted: #888;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--preto);
+    color: var(--texto);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, #0a1a0a 0%, #111 50%, #0a0a14 100%);
+    border-bottom: 2px solid var(--verde);
+    padding: 0 20px;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,200,83,0.15);
+  }
+  .header-inner {
+    max-width: 900px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px; gap: 12px;
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px; letter-spacing: 2px;
+    color: var(--verde); flex-shrink: 0;
+  }
+  .logo span { color: var(--amarelo); }
+  .nav-tabs {
+    display: flex; gap: 2px; overflow-x: auto;
+    scrollbar-width: none; flex: 1; justify-content: flex-end;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px; font-weight: 600; letter-spacing: 1px;
+    background: none; border: none; color: var(--texto-muted);
+    padding: 6px 12px; cursor: pointer; border-radius: 6px;
+    text-transform: uppercase; white-space: nowrap;
+    transition: all .2s; display: flex; align-items: center; gap: 5px;
+  }
+  .tab-btn.active { background: var(--verde); color: var(--preto); }
+  .tab-btn:not(.active):hover { color: var(--verde); background: rgba(0,200,83,.1); }
+
+  /* ── MAIN ── */
+  .main { max-width: 900px; margin: 0 auto; padding: 24px 16px 60px; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--cinza); border: 1px solid var(--borda);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
+  }
+  .card-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px; font-weight: 700; letter-spacing: .5px;
+    color: var(--verde); margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px; font-weight: 700; letter-spacing: 1px;
+    border: none; border-radius: 8px; cursor: pointer;
+    padding: 10px 18px; text-transform: uppercase;
+    transition: all .15s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--verde); color: var(--preto); }
+  .btn-primary:hover { background: var(--verde-neon); transform: translateY(-1px); }
+  .btn-secondary { background: var(--cinza-claro); color: var(--texto); }
+  .btn-secondary:hover { background: #444; }
+  .btn-danger { background: #c0392b; color: #fff; }
+  .btn-danger:hover { background: #e74c3c; }
+  .btn-warning { background: var(--laranja); color: #fff; }
+  .btn-warning:hover { background: #ff8c00; }
+  .btn-small { padding: 6px 12px; font-size: 12px; }
+  .btn-ghost {
+    background: none; border: 1px solid var(--borda);
+    color: var(--texto-muted);
+  }
+  .btn-ghost:hover { border-color: var(--verde); color: var(--verde); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+
+  /* ── INPUTS ── */
+  input, select, textarea {
+    background: var(--cinza-medio); border: 1px solid var(--borda);
+    color: var(--texto); border-radius: 8px; padding: 9px 12px;
+    font-family: 'Barlow', sans-serif; font-size: 14px; width: 100%;
+    transition: border-color .2s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--verde);
+    box-shadow: 0 0 0 3px rgba(0,200,83,.15);
+  }
+  .form-group { margin-bottom: 12px; }
+  .form-group label {
+    display: block; font-size: 12px; font-weight: 600;
+    color: var(--texto-muted); text-transform: uppercase;
+    letter-spacing: .5px; margin-bottom: 5px;
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
+
+  /* ── BADGE ── */
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 3px 8px;
+    border-radius: 20px; text-transform: uppercase; letter-spacing: .5px;
+  }
+  .badge-green { background: rgba(0,200,83,.2); color: var(--verde); }
+  .badge-orange { background: rgba(255,109,0,.2); color: var(--laranja); }
+  .badge-yellow { background: rgba(255,214,0,.2); color: var(--amarelo); }
+  .badge-gray { background: var(--cinza-medio); color: var(--texto-muted); }
+
+  /* ── TIMES LIST ── */
+  .team-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; background: var(--cinza-medio);
+    border-radius: 8px; margin-bottom: 8px; border: 1px solid var(--borda);
+    transition: border-color .2s;
+  }
+  .team-item:hover { border-color: var(--verde-escuro); }
+  .team-num {
+    font-family: 'Bebas Neue'; font-size: 20px; color: var(--verde);
+    min-width: 30px; text-align: center;
+  }
+  .team-info { flex: 1; min-width: 0; }
+  .team-name { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .team-sub { font-size: 12px; color: var(--texto-muted); }
+  .team-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  /* ── CHAVEAMENTO ── */
+  .bracket-container { overflow-x: auto; padding-bottom: 10px; }
+  .bracket {
+    display: flex; gap: 0; align-items: stretch; min-width: fit-content;
+  }
+  .bracket-round {
+    display: flex; flex-direction: column;
+    justify-content: space-around; flex-shrink: 0;
+  }
+  .bracket-round-title {
+    font-family: 'Barlow Condensed'; font-size: 13px;
+    font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--verde); text-align: center; padding: 6px 16px 10px;
+  }
+  .bracket-connector {
+    width: 20px; display: flex; flex-direction: column;
+    justify-content: space-around; flex-shrink: 0;
+  }
+  .connector-line {
+    position: relative; height: 100%;
+    display: flex; align-items: center;
+  }
+  .match-box {
+    background: var(--cinza-medio); border: 1px solid var(--borda);
+    border-radius: 8px; overflow: hidden; margin: 5px 8px;
+    min-width: 170px; cursor: default;
+    transition: border-color .2s;
+  }
+  .match-box:hover { border-color: #555; }
+  .match-team {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 10px; gap: 8px; font-size: 14px;
+  }
+  .match-team:first-child { border-bottom: 1px solid var(--borda); }
+  .match-team.winner { background: rgba(0,200,83,.12); }
+  .match-team.winner .team-name-bracket { color: var(--verde); font-weight: 700; }
+  .team-name-bracket { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+  .match-score {
+    font-family: 'Bebas Neue'; font-size: 20px; min-width: 22px; text-align: center;
+  }
+  .match-score.green { color: var(--verde); }
+  .match-status {
+    text-align: center; padding: 3px 8px;
+    font-size: 10px; color: var(--texto-muted);
+    background: var(--cinza); border-top: 1px solid var(--borda);
+    font-family: 'Barlow Condensed'; letter-spacing: .5px; text-transform: uppercase;
+  }
+
+  /* ── GRUPOS ── */
+  .groups-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px;
+  }
+  .group-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  .group-table th {
+    text-align: center; padding: 5px 4px; font-size: 11px; font-weight: 700;
+    letter-spacing: .5px; text-transform: uppercase; color: var(--texto-muted);
+    border-bottom: 1px solid var(--borda);
+  }
+  .group-table th:first-child { text-align: left; }
+  .group-table td { padding: 6px 4px; text-align: center; border-bottom: 1px solid #2a2a2a; }
+  .group-table td:first-child { text-align: left; font-weight: 600; }
+  .group-table tr.qualificado td:first-child { color: var(--verde); }
+  .group-table tr.qualificado td:first-child::after {
+    content: ' ✓'; font-size: 10px; color: var(--verde);
+  }
+
+  /* ── JOGOS ── */
+  .jogo-item {
+    background: var(--cinza-medio); border: 1px solid var(--borda);
+    border-radius: 8px; padding: 12px 14px; margin-bottom: 10px;
+  }
+  .jogo-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px; gap: 8px;
+  }
+  .jogo-rodada {
+    font-family: 'Barlow Condensed'; font-size: 12px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase; color: var(--texto-muted);
+  }
+  .jogo-placar {
+    display: flex; align-items: center; gap: 8px; justify-content: center;
+  }
+  .jogo-time { flex: 1; font-weight: 600; font-size: 14px; }
+  .jogo-time.right { text-align: right; }
+  .score-input-wrap { display: flex; align-items: center; gap: 6px; }
+  .score-input {
+    width: 50px; text-align: center;
+    font-family: 'Bebas Neue'; font-size: 24px;
+    padding: 4px 6px;
+  }
+  .vs-sep { font-family: 'Bebas Neue'; font-size: 20px; color: var(--texto-muted); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.75);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200; padding: 16px;
+  }
+  .modal-overlay.hidden { display: none; }
+  .modal {
+    background: var(--cinza); border: 1px solid var(--verde);
+    border-radius: 14px; padding: 24px; width: 100%; max-width: 440px;
+    box-shadow: 0 0 40px rgba(0,200,83,.2);
+  }
+  .modal-title {
+    font-family: 'Barlow Condensed'; font-size: 20px; font-weight: 700;
+    color: var(--verde); margin-bottom: 16px; letter-spacing: .5px;
+  }
+
+  /* ── DASHBOARD STATS ── */
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .stat-box {
+    background: var(--cinza-medio); border: 1px solid var(--borda);
+    border-radius: 8px; padding: 14px 12px; text-align: center;
+  }
+  .stat-num { font-family: 'Bebas Neue'; font-size: 36px; color: var(--verde); line-height: 1; }
+  .stat-label { font-size: 11px; color: var(--texto-muted); text-transform: uppercase; letter-spacing: .5px; margin-top: 3px; }
+
+  /* ── GOOGLE SHEETS ── */
+  .sheets-box {
+    background: rgba(0,200,83,.05); border: 1px dashed rgba(0,200,83,.3);
+    border-radius: 8px; padding: 14px; margin-bottom: 16px;
+  }
+  .sheets-box p { font-size: 13px; color: var(--texto-muted); margin-top: 6px; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--verde); color: var(--preto);
+    font-family: 'Barlow Condensed'; font-size: 15px; font-weight: 700;
+    padding: 10px 22px; border-radius: 30px; z-index: 999;
+    opacity: 0; transition: opacity .3s; pointer-events: none; letter-spacing: .5px;
+  }
+  .toast.show { opacity: 1; }
+
+  /* ── EMPTY STATE ── */
+  .empty {
+    text-align: center; padding: 40px 20px;
+    color: var(--texto-muted); font-size: 15px;
+  }
+  .empty-icon { font-size: 48px; display: block; margin-bottom: 10px; opacity: .5; }
+
+  /* ── CHAVE VISUAL ── */
+  .chave-wrapper {
+    overflow-x: auto; padding: 10px 0;
+  }
+  .chave-svg-area { min-width: 700px; }
+
+  /* ── MODAL GOLS ── */
+  .modal-placar {
+    display: flex; align-items: center; gap: 16px;
+    justify-content: center; margin: 18px 0;
+  }
+  .modal-time { text-align: center; flex: 1; }
+  .modal-time-name { font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+  .modal-score-input {
+    width: 70px; text-align: center;
+    font-family: 'Bebas Neue'; font-size: 36px; padding: 6px 8px;
+  }
+  .modal-vs { font-family: 'Bebas Neue'; font-size: 28px; color: var(--texto-muted); }
+
+  /* ── SELECT TIPO ── */
+  .tipo-select {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;
+  }
+  .tipo-opt {
+    border: 2px solid var(--borda); border-radius: 10px; padding: 14px 10px;
+    text-align: center; cursor: pointer; transition: all .15s;
+  }
+  .tipo-opt:hover { border-color: var(--verde-escuro); }
+  .tipo-opt.selected { border-color: var(--verde); background: rgba(0,200,83,.1); }
+  .tipo-opt-icon { font-size: 28px; margin-bottom: 6px; }
+  .tipo-opt-name { font-family: 'Barlow Condensed'; font-weight: 700; font-size: 15px; letter-spacing: .5px; }
+  .tipo-opt-desc { font-size: 11px; color: var(--texto-muted); margin-top: 3px; }
+
+  /* ── CHAMPION ── */
+  .champion-box {
+    text-align: center; padding: 24px;
+    background: linear-gradient(135deg, rgba(0,200,83,.15), rgba(255,214,0,.1));
+    border: 2px solid var(--verde); border-radius: 12px; margin-bottom: 20px;
+  }
+  .champion-trophy { font-size: 56px; }
+  .champion-label { font-size: 13px; color: var(--texto-muted); text-transform: uppercase; letter-spacing: 2px; margin-top: 10px; }
+  .champion-name { font-family: 'Bebas Neue'; font-size: 42px; color: var(--amarelo); letter-spacing: 3px; }
+
+  /* ── PHASE SEPARATOR ── */
+  .phase-sep {
+    font-family: 'Barlow Condensed'; font-size: 16px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--verde);
+    padding: 8px 0 4px; margin-top: 4px; border-bottom: 1px solid var(--borda);
+    margin-bottom: 12px;
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--cinza); }
+  ::-webkit-scrollbar-thumb { background: var(--cinza-claro); border-radius: 3px; }
+
+  @media (max-width: 600px) {
+    .match-box { min-width: 140px; }
+    .logo { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">⚽ FJU <span>COPA</span></div>
+    <nav class="nav-tabs">
+      <button class="tab-btn active" onclick="showPage('dashboard')">📊 Painel</button>
+      <button class="tab-btn" onclick="showPage('times')">👕 Times</button>
+      <button class="tab-btn" onclick="showPage('jogos')">🎯 Jogos</button>
+      <button class="tab-btn" onclick="showPage('chaveamento')">🏆 Chave</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- PAGE: DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div id="champion-area"></div>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-num" id="stat-times">0</div>
+        <div class="stat-label">Times</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="stat-jogos">0</div>
+        <div class="stat-label">Jogos</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="stat-finalizados">0</div>
+        <div class="stat-label">Finalizados</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="stat-pendentes">0</div>
+        <div class="stat-label">Pendentes</div>
+      </div>
+    </div>
+
+    <!-- Google Forms Integration -->
+    <div class="card">
+      <div class="card-title">🔗 Integração Google Forms</div>
+      <div class="sheets-box">
+        <strong style="font-size:14px;color:var(--verde)">Sincronizar com Google Sheets</strong>
+        <p>Cole a URL pública da sua planilha Google Sheets abaixo (deve ser publicada na web como CSV).</p>
+      </div>
+      <div class="form-group">
+        <label>URL da Planilha (Google Sheets → Arquivo → Publicar na web → CSV)</label>
+        <input type="url" id="sheets-url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv">
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="sincronizarSheets()">🔄 Sincronizar</button>
+        <button class="btn btn-ghost btn-small" onclick="mostrarGuiaSheets()">❓ Como configurar</button>
+      </div>
+      <div id="sync-status" style="margin-top:10px;font-size:13px;color:var(--texto-muted)"></div>
+    </div>
+
+    <!-- Gerar Campeonato -->
+    <div class="card" id="card-gerar">
+      <div class="card-title">⚙️ Gerar Campeonato</div>
+      <p style="font-size:14px;color:var(--texto-muted);margin-bottom:14px">
+        Configure e gere o chaveamento automático com os times cadastrados.
+      </p>
+
+      <div class="tipo-select">
+        <div class="tipo-opt selected" id="tipo-mata" onclick="selecionarTipo('mata-mata')">
+          <div class="tipo-opt-icon">⚔️</div>
+          <div class="tipo-opt-name">Mata-Mata</div>
+          <div class="tipo-opt-desc">Eliminação direta</div>
+        </div>
+        <div class="tipo-opt" id="tipo-grupos" onclick="selecionarTipo('grupos')">
+          <div class="tipo-opt-icon">🏟️</div>
+          <div class="tipo-opt-name">Grupos + Mata-Mata</div>
+          <div class="tipo-opt-desc">Fase de grupos primeiro</div>
+        </div>
+      </div>
+
+      <div id="config-grupos" style="display:none" class="form-group">
+        <label>Número de Grupos</label>
+        <select id="num-grupos">
+          <option value="2">2 grupos</option>
+          <option value="3">3 grupos</option>
+          <option value="4">4 grupos</option>
+        </select>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="gerarCampeonato()">🚀 Gerar Campeonato</button>
+        <button class="btn btn-danger btn-small" onclick="resetarCampeonato()">♻️ Resetar Tudo</button>
+      </div>
+    </div>
+
+    <!-- Times rápido -->
+    <div class="card">
+      <div class="card-title">👕 Times Cadastrados</div>
+      <div id="dash-times-list">
+        <div class="empty"><span class="empty-icon">👕</span>Nenhum time cadastrado ainda.</div>
+      </div>
+      <div class="btn-row" style="margin-top:8px">
+        <button class="btn btn-secondary btn-small" onclick="showPage('times')">➕ Gerenciar Times</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: TIMES -->
+  <div class="page" id="page-times">
+    <div class="card">
+      <div class="card-title">➕ Cadastrar Novo Time</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nome do Time *</label>
+          <input type="text" id="input-nome" placeholder="Ex: Leões de Judá" maxlength="40">
+        </div>
+        <div class="form-group">
+          <label>Responsável</label>
+          <input type="text" id="input-responsavel" placeholder="Nome do responsável">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Contato (WhatsApp)</label>
+          <input type="text" id="input-contato" placeholder="(85) 9 9999-9999">
+        </div>
+        <div class="form-group">
+          <label>Jogadores (opcional)</label>
+          <input type="text" id="input-jogadores" placeholder="Nomes separados por vírgula">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="adicionarTime()">➕ Adicionar Time</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">👕 Lista de Times <span id="badge-total" class="badge badge-green" style="font-size:14px;margin-left:4px">0</span></div>
+      <div id="times-list">
+        <div class="empty"><span class="empty-icon">👕</span>Nenhum time cadastrado.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: JOGOS -->
+  <div class="page" id="page-jogos">
+    <div id="jogos-container">
+      <div class="empty"><span class="empty-icon">⚽</span>Gere o campeonato primeiro para ver os jogos.</div>
+    </div>
+  </div>
+
+  <!-- PAGE: CHAVEAMENTO -->
+  <div class="page" id="page-chaveamento">
+    <div id="chaveamento-container">
+      <div class="empty"><span class="empty-icon">🏆</span>Gere o campeonato primeiro para ver o chaveamento.</div>
+    </div>
+  </div>
+
+</main>
+
+<!-- MODAL: EDITAR TIME -->
+<div class="modal-overlay hidden" id="modal-editar">
+  <div class="modal">
+    <div class="modal-title">✏️ Editar Time</div>
+    <div class="form-group">
+      <label>Nome do Time</label>
+      <input type="text" id="edit-nome" maxlength="40">
+    </div>
+    <div class="form-group">
+      <label>Responsável</label>
+      <input type="text" id="edit-responsavel">
+    </div>
+    <div class="form-group">
+      <label>Contato</label>
+      <input type="text" id="edit-contato">
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="salvarEdicao()">💾 Salvar</button>
+      <button class="btn btn-secondary" onclick="fecharModal('modal-editar')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: RESULTADO -->
+<div class="modal-overlay hidden" id="modal-resultado">
+  <div class="modal">
+    <div class="modal-title">⚽ Inserir Resultado</div>
+    <div class="modal-placar">
+      <div class="modal-time">
+        <div class="modal-time-name" id="modal-time1">Time 1</div>
+        <input type="number" class="modal-score-input" id="modal-gols1" min="0" max="99" value="0">
+      </div>
+      <div class="modal-vs">X</div>
+      <div class="modal-time">
+        <div class="modal-time-name" id="modal-time2">Time 2</div>
+        <input type="number" class="modal-score-input" id="modal-gols2" min="0" max="99" value="0">
+      </div>
+    </div>
+    <div class="btn-row" style="justify-content:center">
+      <button class="btn btn-primary" onclick="salvarResultado()">✅ Confirmar</button>
+      <button class="btn btn-secondary" onclick="fecharModal('modal-resultado')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: GUIA SHEETS -->
+<div class="modal-overlay hidden" id="modal-sheets">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-title">📋 Como configurar o Google Forms</div>
+    <ol style="font-size:13px;color:var(--texto-muted);line-height:2;padding-left:18px">
+      <li>Crie um <strong style="color:var(--texto)">Google Forms</strong> com os campos: Nome do Time, Responsável, Contato, Jogadores</li>
+      <li>As respostas vão automaticamente para uma <strong style="color:var(--texto)">Google Planilha</strong></li>
+      <li>Abra a planilha → <strong style="color:var(--texto)">Arquivo → Publicar na web</strong></li>
+      <li>Selecione <strong style="color:var(--texto)">CSV</strong> e clique em <strong style="color:var(--texto)">Publicar</strong></li>
+      <li>Copie o link gerado e cole no campo acima</li>
+      <li>Clique em <strong style="color:var(--verde)">Sincronizar</strong></li>
+    </ol>
+    <div style="background:rgba(255,109,0,.1);border:1px solid rgba(255,109,0,.3);border-radius:8px;padding:10px;margin-top:12px;font-size:12px;color:var(--laranja)">
+      ⚠️ A planilha precisa ter os cabeçalhos: <strong>Nome do Time, Responsável, Contato, Jogadores</strong> (na 1ª linha)
+    </div>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn btn-primary btn-small" onclick="carregarTimesDemo()">🎭 Carregar Times Demo</button>
+      <button class="btn btn-secondary btn-small" onclick="fecharModal('modal-sheets')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// ESTADO GLOBAL
+// ═══════════════════════════════════════════
+let state = {
+  times: [],
+  campeonato: null,
+  editandoId: null,
+  resultadoJogoId: null,
+};
+
+// ═══════════════════════════════════════════
+// NAVEGAÇÃO
+// ═══════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  const mapa = { dashboard: 0, times: 1, jogos: 2, chaveamento: 3 };
+  document.querySelectorAll('.tab-btn')[mapa[id]].classList.add('active');
+  renderizar();
+}
+
+// ═══════════════════════════════════════════
+// TIMES
+// ═══════════════════════════════════════════
+function adicionarTime() {
+  const nome = document.getElementById('input-nome').value.trim();
+  if (!nome) { toast('Digite o nome do time!', 'err'); return; }
+  if (state.times.find(t => t.nome.toLowerCase() === nome.toLowerCase())) {
+    toast('Já existe um time com esse nome!', 'err'); return;
+  }
+  state.times.push({
+    id: Date.now(),
+    nome,
+    responsavel: document.getElementById('input-responsavel').value.trim(),
+    contato: document.getElementById('input-contato').value.trim(),
+    jogadores: document.getElementById('input-jogadores').value.trim(),
+  });
+  document.getElementById('input-nome').value = '';
+  document.getElementById('input-responsavel').value = '';
+  document.getElementById('input-contato').value = '';
+  document.getElementById('input-jogadores').value = '';
+  salvar(); renderizar();
+  toast('Time adicionado! ⚽');
+}
+
+function removerTime(id) {
+  if (!confirm('Remover este time?')) return;
+  state.times = state.times.filter(t => t.id !== id);
+  salvar(); renderizar();
+  toast('Time removido.');
+}
+
+function editarTime(id) {
+  const t = state.times.find(t => t.id === id);
+  state.editandoId = id;
+  document.getElementById('edit-nome').value = t.nome;
+  document.getElementById('edit-responsavel').value = t.responsavel;
+  document.getElementById('edit-contato').value = t.contato;
+  abrirModal('modal-editar');
+}
+
+function salvarEdicao() {
+  const t = state.times.find(t => t.id === state.editandoId);
+  const novoNome = document.getElementById('edit-nome').value.trim();
+  if (!novoNome) { toast('Nome não pode ser vazio!', 'err'); return; }
+  const dup = state.times.find(x => x.id !== state.editandoId && x.nome.toLowerCase() === novoNome.toLowerCase());
+  if (dup) { toast('Já existe um time com esse nome!', 'err'); return; }
+  t.nome = novoNome;
+  t.responsavel = document.getElementById('edit-responsavel').value.trim();
+  t.contato = document.getElementById('edit-contato').value.trim();
+  fecharModal('modal-editar');
+  salvar(); renderizar();
+  toast('Time atualizado!');
+}
+
+// ═══════════════════════════════════════════
+// GOOGLE SHEETS
+// ═══════════════════════════════════════════
+async function sincronizarSheets() {
+  const url = document.getElementById('sheets-url').value.trim();
+  if (!url) { toast('Cole a URL da planilha!', 'err'); return; }
+  const st = document.getElementById('sync-status');
+  st.textContent = '⏳ Sincronizando...';
+  try {
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error('Erro ao acessar planilha');
+    const csv = await resp.text();
+    const linhas = csv.split('\n').map(l => l.split(',').map(c => c.replace(/^"|"$/g, '').trim()));
+    if (linhas.length < 2) { throw new Error('Planilha vazia ou sem dados'); }
+    let importados = 0, ignorados = 0;
+    for (let i = 1; i < linhas.length; i++) {
+      const l = linhas[i];
+      const nome = l[0] || l[1] || '';
+      if (!nome) continue;
+      if (state.times.find(t => t.nome.toLowerCase() === nome.toLowerCase())) {
+        ignorados++; continue;
+      }
+      state.times.push({
+        id: Date.now() + i,
+        nome,
+        responsavel: l[1] || '',
+        contato: l[2] || '',
+        jogadores: l[3] || '',
+      });
+      importados++;
+    }
+    salvar(); renderizar();
+    st.innerHTML = `<span style="color:var(--verde)">✅ ${importados} time(s) importados, ${ignorados} ignorados (duplicados)</span>`;
+    toast(`${importados} times sincronizados!`);
+  } catch(e) {
+    st.innerHTML = `<span style="color:#e74c3c">❌ Erro: ${e.message}. Verifique se a planilha está pública em formato CSV.</span>`;
+  }
+}
+
+function carregarTimesDemo() {
+  const demos = [
+    { nome: 'Leões de Judá', responsavel: 'João Pedro', contato: '(85) 99999-1111', jogadores: 'João, Pedro, Lucas, Marcos, Tiago' },
+    { nome: 'Guerreiros do Rei', responsavel: 'Carlos', contato: '(85) 99999-2222', jogadores: 'Carlos, André, Felipe, Bruno, Diego' },
+    { nome: 'Estrelas do Jordão', responsavel: 'Mateus', contato: '(85) 99999-3333', jogadores: 'Mateus, Rafael, Gabriel, Davi, Samuel' },
+    { nome: 'Filhos da Promessa', responsavel: 'Daniel', contato: '(85) 99999-4444', jogadores: 'Daniel, Elias, Isaac, Aron, Bento' },
+    { nome: 'Vencedores FJU', responsavel: 'Paulo', contato: '(85) 99999-5555', jogadores: 'Paulo, Silas, Timóteo, Barnabé, Tito' },
+    { nome: 'Soldados da Fé', responsavel: 'José', contato: '(85) 99999-6666', jogadores: 'José, Benjamin, Rúben, Levi, Judá' },
+    { nome: 'Cavaleiros do Templo', responsavel: 'Ezequiel', contato: '(85) 99999-7777', jogadores: 'Ezequiel, Isaías, Jeremias, Amós, Oséias' },
+    { nome: 'Anjos da Guarda FC', responsavel: 'Miguel', contato: '(85) 99999-8888', jogadores: 'Miguel, Gabriel, Rafael, Uriel, Sariel' },
+  ];
+  let adicionados = 0;
+  demos.forEach((d, i) => {
+    if (!state.times.find(t => t.nome.toLowerCase() === d.nome.toLowerCase())) {
+      state.times.push({ id: Date.now() + i, ...d });
+      adicionados++;
+    }
+  });
+  fecharModal('modal-sheets');
+  salvar(); renderizar();
+  toast(`${adicionados} times demo adicionados!`);
+}
+
+function mostrarGuiaSheets() { abrirModal('modal-sheets'); }
+
+// ═══════════════════════════════════════════
+// CAMPEONATO
+// ═══════════════════════════════════════════
+let tipoSelecionado = 'mata-mata';
+
+function selecionarTipo(tipo) {
+  tipoSelecionado = tipo;
+  document.getElementById('tipo-mata').classList.toggle('selected', tipo === 'mata-mata');
+  document.getElementById('tipo-grupos').classList.toggle('selected', tipo === 'grupos');
+  document.getElementById('config-grupos').style.display = tipo === 'grupos' ? '' : 'none';
+}
+
+function gerarCampeonato() {
+  if (state.times.length < 2) { toast('Precisa de pelo menos 2 times!', 'err'); return; }
+  if (state.campeonato && !confirm('Já existe um campeonato. Deseja substituir?')) return;
+
+  const times = [...state.times].sort(() => Math.random() - 0.5);
+
+  if (tipoSelecionado === 'mata-mata') {
+    state.campeonato = gerarMataMata(times);
+  } else {
+    const ng = parseInt(document.getElementById('num-grupos').value);
+    state.campeonato = gerarGruposMataMata(times, ng);
+  }
+
+  salvar(); renderizar();
+  showPage('chaveamento');
+  toast('Campeonato gerado! 🏆');
+}
+
+function gerarMataMata(times) {
+  // Preenche com "BYE" até potência de 2
+  let ts = [...times.map(t => t.nome)];
+  let pot = 1;
+  while (pot < ts.length) pot *= 2;
+  while (ts.length < pot) ts.push('BYE');
+
+  const rodadas = [];
+  let atual = [];
+  for (let i = 0; i < ts.length; i += 2) {
+    atual.push({ id: `r0-j${i/2}`, time1: ts[i], time2: ts[i+1], gols1: null, gols2: null, vencedor: ts[i+1] === 'BYE' ? ts[i] : null });
+  }
+  rodadas.push({ nome: getRodadaNome(atual.length), jogos: atual });
+
+  // Gerar próximas rodadas vazias
+  let qtd = atual.length / 2;
+  let r = 1;
+  while (qtd >= 1) {
+    const jogos = [];
+    for (let i = 0; i < qtd; i++) {
+      jogos.push({ id: `r${r}-j${i}`, time1: '?', time2: '?', gols1: null, gols2: null, vencedor: null });
+    }
+    rodadas.push({ nome: getRodadaNome(qtd), jogos });
+    qtd = Math.floor(qtd / 2);
+    r++;
+  }
+
+  // Propagar BYEs
+  propagarVencedores(rodadas);
+
+  return { tipo: 'mata-mata', rodadas, campeo: null };
+}
+
+function gerarGruposMataMata(times, numGrupos) {
+  const grupos = Array.from({ length: numGrupos }, (_, i) => ({
+    nome: String.fromCharCode(65 + i), times: [], jogos: [], classificacao: []
+  }));
+
+  // Distribuir times em serpentina
+  times.forEach((t, i) => {
+    grupos[i % numGrupos].times.push(t.nome);
+  });
+
+  // Gerar jogos de cada grupo (todos vs todos)
+  grupos.forEach(g => {
+    g.jogos = [];
+    for (let a = 0; a < g.times.length; a++) {
+      for (let b = a + 1; b < g.times.length; b++) {
+        g.jogos.push({ id: `g${g.nome}-${a}-${b}`, time1: g.times[a], time2: g.times[b], gols1: null, gols2: null, finalizado: false });
+      }
+    }
+    g.classificacao = g.times.map(t => ({ nome: t, pts: 0, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0 }));
+  });
+
+  // Fase mata-mata (vazia inicialmente)
+  const classificados = numGrupos * 2; // top 2 de cada grupo
+  const mataMata = gerarMataMataVazio(classificados);
+
+  return { tipo: 'grupos', grupos, mataMata, campeo: null };
+}
+
+function gerarMataMataVazio(n) {
+  let pot = 1;
+  while (pot < n) pot *= 2;
+  const rodadas = [];
+  let qtd = pot / 2;
+  let r = 0;
+  while (qtd >= 1) {
+    const jogos = [];
+    for (let i = 0; i < qtd; i++) {
+      jogos.push({ id: `mm-r${r}-j${i}`, time1: '?', time2: '?', gols1: null, gols2: null, vencedor: null });
+    }
+    rodadas.push({ nome: getRodadaNome(qtd), jogos });
+    qtd = Math.floor(qtd / 2);
+    r++;
+  }
+  return { rodadas };
+}
+
+function getRodadaNome(qtdJogos) {
+  const mapa = { 1: 'Final', 2: 'Semifinal', 4: 'Quartas de Final', 8: 'Oitavas de Final', 16: 'Rodada 16', 32: 'Rodada 32' };
+  return mapa[qtdJogos] || `Rodada de ${qtdJogos * 2}`;
+}
+
+function propagarVencedores(rodadas) {
+  for (let r = 0; r < rodadas.length - 1; r++) {
+    const jogosAtuais = rodadas[r].jogos;
+    const proximaRodada = rodadas[r + 1].jogos;
+    for (let i = 0; i < jogosAtuais.length; i += 2) {
+      const prxIdx = Math.floor(i / 2);
+      if (prxIdx < proximaRodada.length) {
+        proximaRodada[prxIdx].time1 = jogosAtuais[i].vencedor || '?';
+        if (i + 1 < jogosAtuais.length) {
+          proximaRodada[prxIdx].time2 = jogosAtuais[i + 1].vencedor || '?';
+        }
+        // Auto-vencedor se um dos lados é '?'
+        if (proximaRodada[prxIdx].time1 !== '?' && proximaRodada[prxIdx].time2 === '?') {
+          proximaRodada[prxIdx].vencedor = proximaRodada[prxIdx].time1;
+        } else if (proximaRodada[prxIdx].time2 !== '?' && proximaRodada[prxIdx].time1 === '?') {
+          proximaRodada[prxIdx].vencedor = proximaRodada[prxIdx].time2;
+        } else {
+          proximaRodada[prxIdx].vencedor = null;
+        }
+      }
+    }
+  }
+}
+
+function resetarCampeonato() {
+  if (!confirm('Resetar TUDO? Times serão mantidos, mas o campeonato será apagado.')) return;
+  state.campeonato = null;
+  salvar(); renderizar();
+  toast('Campeonato resetado.');
+}
+
+// ═══════════════════════════════════════════
+// RESULTADOS
+// ═══════════════════════════════════════════
+let jogoAtual = null;
+
+function abrirResultado(jogo, contexto) {
+  jogoAtual = { jogo, contexto };
+  document.getElementById('modal-time1').textContent = jogo.time1 === 'BYE' ? '— BYE —' : jogo.time1;
+  document.getElementById('modal-time2').textContent = jogo.time2 === 'BYE' ? '— BYE —' : jogo.time2;
+  document.getElementById('modal-gols1').value = jogo.gols1 !== null ? jogo.gols1 : 0;
+  document.getElementById('modal-gols2').value = jogo.gols2 !== null ? jogo.gols2 : 0;
+  abrirModal('modal-resultado');
+}
+
+function salvarResultado() {
+  if (!jogoAtual) return;
+  const g1 = parseInt(document.getElementById('modal-gols1').value) || 0;
+  const g2 = parseInt(document.getElementById('modal-gols2').value) || 0;
+  const { jogo, contexto } = jogoAtual;
+  jogo.gols1 = g1; jogo.gols2 = g2;
+
+  if (contexto === 'mata-mata') {
+    jogo.finalizado = true;
+    if (g1 > g2) jogo.vencedor = jogo.time1;
+    else if (g2 > g1) jogo.vencedor = jogo.time2;
+    else { toast('No mata-mata não pode ter empate! Use pênaltis.', 'err'); return; }
+    propagarVencedores(state.campeonato.rodadas);
+    verificarCampeoMM(state.campeonato.rodadas);
+  } else if (contexto === 'grupo') {
+    jogo.finalizado = true;
+    recalcularGrupo(jogo);
+    verificarClassificacaoGrupos();
+  } else if (contexto === 'mm-grupo') {
+    jogo.finalizado = true;
+    if (g1 > g2) jogo.vencedor = jogo.time1;
+    else if (g2 > g1) jogo.vencedor = jogo.time2;
+    else { toast('No mata-mata não pode ter empate!', 'err'); return; }
+    propagarVencedores(state.campeonato.mataMata.rodadas);
+    verificarCampeoMM(state.campeonato.mataMata.rodadas);
+  }
+
+  fecharModal('modal-resultado');
+  salvar(); renderizar();
+  toast('Resultado salvo! ⚽');
+}
+
+function recalcularGrupo(jogoAlterado) {
+  const c = state.campeonato;
+  c.grupos.forEach(g => {
+    g.classificacao = g.times.map(t => ({ nome: t, pts: 0, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0 }));
+    g.jogos.forEach(j => {
+      if (!j.finalizado) return;
+      const t1 = g.classificacao.find(c => c.nome === j.time1);
+      const t2 = g.classificacao.find(c => c.nome === j.time2);
+      if (!t1 || !t2) return;
+      t1.j++; t2.j++;
+      t1.gp += j.gols1; t1.gc += j.gols2;
+      t2.gp += j.gols2; t2.gc += j.gols1;
+      if (j.gols1 > j.gols2) { t1.v++; t1.pts += 3; t2.d++; }
+      else if (j.gols2 > j.gols1) { t2.v++; t2.pts += 3; t1.d++; }
+      else { t1.e++; t1.pts++; t2.e++; t2.pts++; }
+    });
+    g.classificacao.sort((a, b) => b.pts - a.pts || (b.gp - b.gc) - (a.gp - a.gc) || b.gp - a.gp);
+  });
+}
+
+function verificarClassificacaoGrupos() {
+  const c = state.campeonato;
+  // Verificar se todos os jogos dos grupos terminaram
+  const todosFim = c.grupos.every(g => g.jogos.every(j => j.finalizado));
+  if (!todosFim) return;
+
+  // Top 2 de cada grupo para o mata-mata
+  const classificados = [];
+  c.grupos.forEach(g => {
+    g.classificacao.slice(0, 2).forEach(t => classificados.push(t.nome));
+  });
+
+  // Preencher mata-mata
+  const mm = c.mataMata.rodadas[0].jogos;
+  const ts = [...classificados];
+  // Embaralhar cruzamentos (1º grupo A vs 2º grupo B, etc.)
+  for (let i = 0; i < mm.length && i * 2 < ts.length; i++) {
+    mm[i].time1 = ts[i * 2] || '?';
+    mm[i].time2 = ts[i * 2 + 1] || '?';
+    mm[i].vencedor = null;
+    mm[i].gols1 = null; mm[i].gols2 = null;
+  }
+  propagarVencedores(c.mataMata.rodadas);
+  toast('Grupos concluídos! Mata-mata gerado! 🏆');
+}
+
+function verificarCampeoMM(rodadas) {
+  const final = rodadas[rodadas.length - 1];
+  if (final && final.jogos[0] && final.jogos[0].vencedor && final.jogos[0].vencedor !== '?') {
+    state.campeonato.campeo = final.jogos[0].vencedor;
+  }
+}
+
+// ═══════════════════════════════════════════
+// RENDERIZAÇÃO
+// ═══════════════════════════════════════════
+function renderizar() {
+  renderDashboard();
+  renderTimes();
+  renderJogos();
+  renderChaveamento();
+  renderStats();
+}
+
+function renderStats() {
+  document.getElementById('stat-times').textContent = state.times.length;
+  let jogos = 0, fin = 0;
+  if (state.campeonato) {
+    if (state.campeonato.tipo === 'mata-mata') {
+      state.campeonato.rodadas.forEach(r => r.jogos.forEach(j => {
+        if (j.time1 !== '?' && j.time2 !== '?' && j.time2 !== 'BYE') {
+          jogos++;
+          if (j.vencedor) fin++;
+        }
+      }));
+    } else {
+      state.campeonato.grupos.forEach(g => { jogos += g.jogos.length; g.jogos.forEach(j => { if (j.finalizado) fin++; }); });
+      state.campeonato.mataMata.rodadas.forEach(r => r.jogos.forEach(j => {
+        if (j.time1 !== '?') { jogos++; if (j.vencedor) fin++; }
+      }));
+    }
+  }
+  document.getElementById('stat-jogos').textContent = jogos;
+  document.getElementById('stat-finalizados').textContent = fin;
+  document.getElementById('stat-pendentes').textContent = jogos - fin;
+}
+
+function renderDashboard() {
+  const el = document.getElementById('dash-times-list');
+  if (!state.times.length) {
+    el.innerHTML = '<div class="empty"><span class="empty-icon">👕</span>Nenhum time cadastrado ainda.</div>';
+  } else {
+    el.innerHTML = state.times.slice(0, 5).map((t, i) =>
+      `<div class="team-item" style="padding:8px 10px">
+        <div class="team-num">${i + 1}</div>
+        <div class="team-info"><div class="team-name">${esc(t.nome)}</div></div>
+      </div>`
+    ).join('') + (state.times.length > 5 ? `<div style="text-align:center;font-size:13px;color:var(--texto-muted);padding:8px">+${state.times.length - 5} times</div>` : '');
+  }
+
+  const ca = document.getElementById('champion-area');
+  if (state.campeonato && state.campeonato.campeo) {
+    ca.innerHTML = `<div class="champion-box">
+      <div class="champion-trophy">🏆</div>
+      <div class="champion-label">Campeão</div>
+      <div class="champion-name">${esc(state.campeonato.campeo)}</div>
+    </div>`;
+  } else ca.innerHTML = '';
+}
+
+function renderTimes() {
+  const el = document.getElementById('times-list');
+  document.getElementById('badge-total').textContent = state.times.length;
+  if (!state.times.length) {
+    el.innerHTML = '<div class="empty"><span class="empty-icon">👕</span>Nenhum time cadastrado.</div>';
+    return;
+  }
+  el.innerHTML = state.times.map((t, i) =>
+    `<div class="team-item">
+      <div class="team-num">${i + 1}</div>
+      <div class="team-info">
+        <div class="team-name">${esc(t.nome)}</div>
+        <div class="team-sub">${t.responsavel ? '👤 ' + esc(t.responsavel) : ''}${t.contato ? ' · 📱 ' + esc(t.contato) : ''}</div>
+      </div>
+      <div class="team-actions">
+        <button class="btn btn-ghost btn-small" onclick="editarTime(${t.id})">✏️</button>
+        <button class="btn btn-danger btn-small" onclick="removerTime(${t.id})">🗑️</button>
+      </div>
+    </div>`
+  ).join('');
+}
+
+function renderJogos() {
+  const el = document.getElementById('jogos-container');
+  if (!state.campeonato) {
+    el.innerHTML = '<div class="empty"><span class="empty-icon">⚽</span>Gere o campeonato primeiro.</div>';
+    return;
+  }
+  let html = '';
+
+  if (state.campeonato.tipo === 'mata-mata') {
+    state.campeonato.rodadas.forEach(r => {
+      const temJogo = r.jogos.some(j => j.time2 !== 'BYE' && j.time1 !== '?');
+      if (!temJogo) return;
+      html += `<div class="phase-sep">⚔️ ${esc(r.nome)}</div>`;
+      r.jogos.forEach(j => {
+        if (j.time2 === 'BYE' || j.time1 === '?' || j.time2 === '?') return;
+        html += renderJogoItem(j, 'mata-mata');
+      });
+    });
+  } else {
+    html += `<div class="phase-sep">🏟️ Fase de Grupos</div>`;
+    state.campeonato.grupos.forEach(g => {
+      html += `<div style="font-family:'Barlow Condensed';font-size:14px;font-weight:700;color:var(--amarelo);padding:8px 0 4px;letter-spacing:1px">GRUPO ${g.nome}</div>`;
+      g.jogos.forEach(j => { html += renderJogoItem(j, 'grupo'); });
+    });
+    const mmRodadas = state.campeonato.mataMata.rodadas;
+    const temMM = mmRodadas[0].jogos.some(j => j.time1 !== '?');
+    if (temMM) {
+      html += `<div class="phase-sep">⚔️ Fase Eliminatória</div>`;
+      mmRodadas.forEach(r => {
+        if (!r.jogos.some(j => j.time1 !== '?')) return;
+        html += `<div style="font-family:'Barlow Condensed';font-size:14px;font-weight:700;color:var(--amarelo);padding:8px 0 4px;letter-spacing:1px">${esc(r.nome)}</div>`;
+        r.jogos.forEach(j => {
+          if (j.time1 === '?') return;
+          html += renderJogoItem(j, 'mm-grupo');
+        });
+      });
+    }
+  }
+
+  if (!html) html = '<div class="empty"><span class="empty-icon">⚽</span>Nenhum jogo disponível ainda.</div>';
+  el.innerHTML = html;
+}
+
+function renderJogoItem(j, ctx) {
+  const fin = j.finalizado || (j.vencedor && j.time2 !== 'BYE');
+  const g1 = j.gols1 !== null ? j.gols1 : '';
+  const g2 = j.gols2 !== null ? j.gols2 : '';
+  const w1 = j.vencedor === j.time1;
+  const w2 = j.vencedor === j.time2;
+  return `<div class="jogo-item">
+    <div class="jogo-placar">
+      <div class="jogo-time" style="${w1 ? 'color:var(--verde)' : ''}">${esc(j.time1)}</div>
+      <div style="font-family:'Bebas Neue';font-size:24px;min-width:70px;text-align:center;color:${fin ? 'var(--amarelo)' : 'var(--texto-muted)'}">${g1 !== '' ? g1 + ' x ' + g2 : 'x'}</div>
+      <div class="jogo-time right" style="${w2 ? 'color:var(--verde)' : ''}">${esc(j.time2)}</div>
+    </div>
+    <div style="text-align:center;margin-top:8px">
+      <button class="btn ${fin ? 'btn-ghost' : 'btn-primary'} btn-small" onclick='abrirResultado(${JSON.stringify(j).replace(/'/g, "&#39;")}, "${ctx}")'>
+        ${fin ? '✏️ Editar' : '⚽ Inserir Resultado'}
+      </button>
+    </div>
+  </div>`;
+}
+
+function renderChaveamento() {
+  const el = document.getElementById('chaveamento-container');
+  if (!state.campeonato) {
+    el.innerHTML = '<div class="empty"><span class="empty-icon">🏆</span>Gere o campeonato para ver o chaveamento.</div>';
+    return;
+  }
+  let html = '';
+
+  if (state.campeonato.tipo === 'mata-mata') {
+    html += '<div class="card"><div class="card-title">⚔️ Chaveamento — Mata-Mata</div>';
+    html += renderBracket(state.campeonato.rodadas);
+    html += '</div>';
+  } else {
+    html += '<div class="card"><div class="card-title">🏟️ Classificação dos Grupos</div>';
+    html += '<div class="groups-grid">';
+    state.campeonato.grupos.forEach(g => {
+      html += `<div>
+        <div style="font-family:'Barlow Condensed';font-weight:700;font-size:16px;color:var(--amarelo);margin-bottom:6px">GRUPO ${g.nome}</div>
+        <table class="group-table">
+          <thead><tr><th>Time</th><th>J</th><th>P</th><th>V</th><th>E</th><th>D</th><th>SG</th></tr></thead>
+          <tbody>
+            ${g.classificacao.map((c, i) => `
+              <tr class="${i < 2 ? 'qualificado' : ''}">
+                <td>${esc(c.nome)}</td>
+                <td>${c.j}</td><td>${c.pts}</td><td>${c.v}</td>
+                <td>${c.e}</td><td>${c.d}</td><td>${c.gp - c.gc >= 0 ? '+' : ''}${c.gp - c.gc}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+    });
+    html += '</div></div>';
+
+    const temMM = state.campeonato.mataMata.rodadas[0].jogos.some(j => j.time1 !== '?');
+    if (temMM) {
+      html += '<div class="card"><div class="card-title">⚔️ Mata-Mata — Fase Eliminatória</div>';
+      html += renderBracket(state.campeonato.mataMata.rodadas);
+      html += '</div>';
+    }
+  }
+
+  if (state.campeonato.campeo) {
+    html = `<div class="champion-box">
+      <div class="champion-trophy">🏆</div>
+      <div class="champion-label">Campeão</div>
+      <div class="champion-name">${esc(state.campeonato.campeo)}</div>
+    </div>` + html;
+  }
+
+  el.innerHTML = html;
+}
+
+function renderBracket(rodadas) {
+  if (!rodadas || !rodadas.length) return '';
+  let html = '<div class="bracket-container"><div class="bracket">';
+  rodadas.forEach((r, ri) => {
+    html += `<div class="bracket-round">
+      <div class="bracket-round-title">${esc(r.nome)}</div>`;
+    r.jogos.forEach(j => {
+      if (j.time2 === 'BYE') return;
+      const w1 = j.vencedor === j.time1;
+      const w2 = j.vencedor === j.time2;
+      const fin = j.vencedor || (j.gols1 !== null);
+      html += `<div class="match-box">
+        <div class="match-team ${w1 ? 'winner' : ''}">
+          <span class="team-name-bracket">${esc(j.time1 || '?')}</span>
+          <span class="match-score ${w1 ? 'green' : ''}">${j.gols1 !== null ? j.gols1 : ''}</span>
+        </div>
+        <div class="match-team ${w2 ? 'winner' : ''}">
+          <span class="team-name-bracket">${esc(j.time2 || '?')}</span>
+          <span class="match-score ${w2 ? 'green' : ''}">${j.gols2 !== null ? j.gols2 : ''}</span>
+        </div>
+        <div class="match-status">${fin ? (j.vencedor ? '✓ Finalizado' : 'Em andamento') : 'Aguardando'}</div>
+      </div>`;
+    });
+    html += '</div>';
+    if (ri < rodadas.length - 1) {
+      html += '<div class="bracket-connector" style="width:24px;display:flex;align-items:center;justify-content:center;color:var(--borda);font-size:20px">›</div>';
+    }
+  });
+  html += '</div></div>';
+  return html;
+}
+
+// ═══════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function abrirModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function fecharModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.add('hidden'); });
+});
+
+function toast(msg, tipo) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = tipo === 'err' ? '#c0392b' : 'var(--verde)';
+  t.style.color = tipo === 'err' ? '#fff' : 'var(--preto)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ═══════════════════════════════════════════
+// PERSISTÊNCIA (LocalStorage)
+// ═══════════════════════════════════════════
+function salvar() {
+  try { localStorage.setItem('fju-copa', JSON.stringify(state)); } catch(e) {}
+}
+
+function carregar() {
+  try {
+    const d = localStorage.getItem('fju-copa');
+    if (d) { const s = JSON.parse(d); state.times = s.times || []; state.campeonato = s.campeonato || null; }
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+carregar();
+renderizar();
+</script>
+</body>
+</html>
